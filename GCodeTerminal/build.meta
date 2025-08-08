@@ -1,0 +1,52 @@
+import de.m_marvin.metabuild.java.script.JavaBuildScript;
+import de.m_marvin.metabuild.maven.Maven;
+import de.m_marvin.metabuild.maven.types.Repository;
+import de.m_marvin.metabuild.maven.types.Repository.Credentials;
+
+public class Buildfile extends JavaBuildScript {
+	
+	@Override
+	public void init() {
+		
+		projectName = "GCodeTerminal";
+		
+		super.init();
+		
+		makeRunnable();
+		packageExecutable();
+		
+	}
+	
+	@Override
+	public void repositories() {
+		super.repositories();
+		
+		dependencies.repository(new Repository(
+				"GHP SerialPortAccess",
+				"https://maven.pkg.github.com/m-marvin/library-serialportaccess",
+				new Credentials(
+					() -> System.getenv("GITHUB_ACTOR"),
+					() -> System.getenv("GITHUB_TOKEN")
+				)
+		));
+		
+		dependencies.repository(Maven.mavenLocal());
+	}
+	
+	@Override
+	public void dependencies() {
+		super.dependencies();
+
+		dependencies.implementation("de.m_marvin.serialportaccess:jserialportaccess:2.0.2-SNAPSHOT");
+		
+		dependencies.implementation("de.m_marvin.commandlineparser:commandlineutility:2.1");
+	}
+	
+	@Override
+	public void manifest() {
+		super.manifest();
+		
+		jar.metainfo.put("Main-Class", "de.m_marvin.gcodeterminal.GCodeTerminal");
+	}
+	
+}
